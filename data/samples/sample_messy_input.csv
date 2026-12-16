@@ -1,0 +1,7 @@
+City,Type,Area,Bedrooms,Bathrooms,Furnished,Level,Compound,Payment_Option,Delivery_Date,Delivery_Term,Notes
+New Cairo - El Tagamoa,Apartment,165,3,2,No,3,Mivida,Cash,Ready to move,Finished,test row
+North Coast,Chalet,,2,,,,,Installment,2025,,test row
+Atlantis City,Castle,300,5,4,Yes,Ground,Brand New Compound,Bitcoin,2030,Finished,test row
+Sheikh Zayed,Stand Alone Villa,abc,three,-2,No,Unknown,Unknown,Cash,soon,Semi Finished,test row
+Madinaty,twin house,4800,15,12,No,Highest,Madinaty,Cash or Installment,2024,Core & Shell,test row
+,,,,,,,,,,,test row

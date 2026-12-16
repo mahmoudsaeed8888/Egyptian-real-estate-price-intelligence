@@ -1,0 +1,31 @@
+{
+ "groups": {
+  "?|Chalet": 8600.0,
+  "?|Villa": 16000.0,
+  "Alexandria|Apartment": 10770.37037037037,
+  "Alexandria|Chalet": 8315.040650406503,
+  "Alexandria|Villa": 8928.57142857143,
+  "Central/South Cairo|Apartment": 8838.709677419354,
+  "Central/South Cairo|Chalet": 15833.333333333334,
+  "Central/South Cairo|Villa": 17799.88465974625,
+  "East Cairo|Apartment": 11647.286821705426,
+  "East Cairo|Chalet": 12000.0,
+  "East Cairo|Villa": 22406.896551724138,
+  "New Capital|Apartment": 10626.098689590523,
+  "New Capital|Chalet": 16910.846438482884,
+  "New Capital|Villa": 14736.842105263158,
+  "North Coast|Apartment": 21365.74074074074,
+  "North Coast|Chalet": 22131.147540983606,
+  "North Coast|Villa": 23870.967741935485,
+  "Other Governorates|Apartment": 7000.0,
+  "Other Governorates|Chalet": 7290.404040404041,
+  "Other Governorates|Villa": 13752.312979117103,
+  "Red Sea & Sinai|Apartment": 13402.405702405704,
+  "Red Sea & Sinai|Chalet": 14000.0,
+  "Red Sea & Sinai|Villa": 18110.859728506788,
+  "West Cairo (Giza)|Apartment": 11111.111111111111,
+  "West Cairo (Giza)|Chalet": 23120.833333333336,
+  "West Cairo (Giza)|Villa": 18857.14285714286
+ },
+ "global": 16406.25
+}

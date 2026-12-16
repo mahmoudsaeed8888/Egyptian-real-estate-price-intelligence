@@ -1,0 +1,8 @@
+step,rows,reason
+Raw file,27361,
+Drop exact duplicate rows,25770,identical listings scraped twice
+Drop rows with no property information,25766,all key inputs 'Unknown'
+Drop rows with missing target (Price),25763,cannot train or evaluate
+"Drop invalid prices < 100,000 EGP",25707,rent / down-payment amounts posted as sale prices
+Drop duplicates after standardising spellings,25370,e.g. 'Twin house' vs 'Twin House'
+"Drop down-payment / mistyped prices (price per m² < 0.3x or > 5x comparable listings, medians from train split)",20940,3552 train + 878 test rows

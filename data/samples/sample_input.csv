@@ -1,0 +1,26 @@
+Type,Bedrooms,Bathrooms,Area,Furnished,Level,Compound,Payment_Option,Delivery_Date,Delivery_Term,City
+Penthouse,4,3,192.0,Unknown,3,Unknown,Cash,Unknown,Finished,Sheikh Zayed
+Penthouse,3,2,125.0,No,2,Mountain View North Coast,Cash,Ready to move,Finished,North Coast
+Stand Alone Villa,4,4,,Yes,Unknown,Unknown,Cash,Ready to move,Finished,Ain Sukhna
+Duplex,3,3,243.0,No,Ground,Sodic Westown,Cash,Ready to move,Finished,Sheikh Zayed
+Chalet,3,2,110.0,Unknown,Ground,IL Monte Galala,Cash or Installment,Ready to move,Finished,Ain Sukhna
+Town House,4,5,265.0,Unknown,Unknown,Unknown,Cash,Ready to move,Unknown ,New Cairo - El Tagamoa
+Town House,4.0,3.0,213.0,No,Unknown,Hyde Park New Cairo,Cash,Ready to move,Not Finished,New Cairo - El Tagamoa
+Twin House,5,5,640.0,No,Unknown,Unknown,Cash,Ready to move,Finished,New Cairo - El Tagamoa
+Town House,5,5,234,Unknown,Unknown,Unknown,Cash or Installment,Unknown,Unknown ,Shorouk City
+Apartment,4,3,200.0,Unknown,Ground,Unknown,Installment,Ready to move,Semi Finished,New Cairo - El Tagamoa
+Apartment,4.0,3.0,210.0,No,1,Unknown,Installment,2023,Semi Finished,New Cairo - El Tagamoa
+Duplex,4,2,215.0,Unknown,Ground,Unknown,Cash or Installment,Unknown,Finished,New Cairo - El Tagamoa
+Apartment,3,2,150.0,No,2,Unknown,Cash or Installment,Unknown,Unknown ,New Cairo - El Tagamoa
+Studio,1,1,45.0,Unknown,Ground,Pali North Coast,Cash or Installment,Unknown,Finished,North Coast
+Apartment,3,2,106.0,No,3,Eastown,Installment,2023,Semi Finished,New Cairo - El Tagamoa
+Twin House,5,4,382.0,No,Unknown,Sodic East,Cash or Installment,soon,Semi Finished,Shorouk City
+Chalet,1,1,45.0,No,Unknown,Pali North Coast,Installment,Unknown,Finished,North Coast
+Apartment,3,3,214.0,No,Ground,2020 Compound,Installment,Ready to move,Semi Finished,Hadayek 6th of October
+Twin House,4,4,245.0,No,Unknown,Sodic East,Cash or Installment,Unknown,Unknown ,New Cairo - El Tagamoa
+Stand Alone Villa,4,4,307.0,Unknown,Unknown,Villette,Unknown Payment,Ready to move,Semi Finished,New Cairo - El Tagamoa
+Chalet,2,1,85.0,No,1,Mountain View North Coast,Cash or Installment,Unknown,Finished,North Coast
+Town House,5,4,440.0,Yes,Unknown,Dreamland,Cash,Ready to move,Unknown ,6th of October
+Stand Alone Villa,,,780.0,Yes,Unknown,Bellagio,Unknown Payment,Unknown,Finished,New Cairo - El Tagamoa
+Apartment,3,3,230.0,No,1,Not in Compound,Cash,Ready to move,Semi Finished,New Cairo - El Tagamoa
+Apartment,2,1,82.0,No,5,Madinaty,Cash,Ready to move,Finished,Madinaty

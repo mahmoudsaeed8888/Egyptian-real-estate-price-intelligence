@@ -1,0 +1,113 @@
+
+=== E01_missing_values (101s)
+                          strategy               model  cv_RMSLE  cv_RMSLE_std  cv_R2   cv_MAE_EGP  fit_time_s  cv_F1_macro  cv_F1_std  cv_Accuracy  cv_ROC_AUC  iterations_to_converge
+       median + 'Missing' category   Linear Regression    0.4356        0.0075 0.5573 1819920.5126      0.6195          NaN        NaN          NaN         NaN                     NaN
+       median + 'Missing' category             XGBoost    0.3944        0.0078 0.6405 1602763.5750      2.4941          NaN        NaN          NaN         NaN                     NaN
+       median + 'Missing' category Logistic Regression       NaN           NaN    NaN          NaN      1.4215       0.7799     0.0061       0.7813      0.9214                   139.0
+              mean + most-frequent   Linear Regression    0.4367        0.0072 0.5579 1822583.1933      0.4463          NaN        NaN          NaN         NaN                     NaN
+              mean + most-frequent             XGBoost    0.3935        0.0062 0.6484 1593734.3750      2.5463          NaN        NaN          NaN         NaN                     NaN
+              mean + most-frequent Logistic Regression       NaN           NaN    NaN          NaN      1.9897       0.7798     0.0069       0.7813      0.9209                   151.0
+    KNN (k=5) + 'Missing' category   Linear Regression    0.4253        0.0074 0.5936 1743366.1650     22.0919          NaN        NaN          NaN         NaN                     NaN
+    KNN (k=5) + 'Missing' category             XGBoost    0.3955        0.0063 0.6348 1613037.3750     20.7823          NaN        NaN          NaN         NaN                     NaN
+    KNN (k=5) + 'Missing' category Logistic Regression       NaN           NaN    NaN          NaN     18.8181       0.7831     0.0065       0.7843      0.9223                   137.0
+no numeric imputation (native NaN)             XGBoost    0.3917        0.0068 0.6661 1572324.8750      2.5649          NaN        NaN          NaN         NaN                     NaN
+
+=== E02_outliers (33s)
+                                               treatment             model  cv_RMSLE  cv_RMSLE_std  cv_R2   cv_MAE_EGP  fit_time_s  rows_removed_%
+                                 keep all (no treatment) Linear Regression    0.4356        0.0075 0.5573 1819920.5126      0.5635             NaN
+                                 keep all (no treatment)           XGBoost    0.3944        0.0078 0.6405 1602763.5750      2.4495             NaN
+                                cap inputs at IQR fences Linear Regression    0.4354        0.0058 0.5460 1826797.5427      0.5130             NaN
+                                cap inputs at IQR fences           XGBoost    0.3954        0.0077 0.6416 1602937.0750      2.6675             NaN
+                                     cap inputs at |z|>3 Linear Regression    0.4347        0.0071 0.5583 1810335.0830      0.4618             NaN
+                                     cap inputs at |z|>3           XGBoost    0.3952        0.0073 0.6417 1603389.4500      2.3578             NaN
+      remove IQR outliers (Price, Area) from train folds Linear Regression    0.4809        0.0073 0.3678          NaN         NaN         11.5982
+      remove IQR outliers (Price, Area) from train folds           XGBoost    0.4467        0.0108 0.3780          NaN         NaN         11.5982
+remove |z|>3 outliers (log Price, Area) from train folds Linear Regression    0.4377        0.0071 0.5423          NaN         NaN          2.4262
+remove |z|>3 outliers (log Price, Area) from train folds           XGBoost    0.3965        0.0087 0.6118          NaN         NaN          2.4262
+
+=== E03_scaling (12s)
+   scaling                              model  cv_RMSLE  cv_RMSLE_std  cv_R2   cv_MAE_EGP  fit_time_s  cv_F1_macro  cv_F1_std  cv_Accuracy  cv_ROC_AUC  iterations_to_converge  silhouette_in_std_space  largest_cluster_share
+no scaling                  Linear Regression    0.4356        0.0075 0.5573 1819920.5126      0.5824          NaN        NaN          NaN         NaN                     NaN                      NaN                    NaN
+no scaling Logistic Regression (max_iter=300)       NaN           NaN    NaN          NaN      3.6793       0.7254     0.0144       0.7271      0.8852                   300.0                      NaN                    NaN
+no scaling                    K-Means++ (k=4)       NaN           NaN    NaN          NaN         NaN          NaN        NaN          NaN         NaN                     NaN                   0.2397                 0.2996
+  standard                  Linear Regression    0.4356        0.0075 0.5573 1819920.5126      0.5173          NaN        NaN          NaN         NaN                     NaN                      NaN                    NaN
+  standard Logistic Regression (max_iter=300)       NaN           NaN    NaN          NaN      1.6463       0.7799     0.0061       0.7813      0.9214                   139.0                      NaN                    NaN
+  standard                    K-Means++ (k=4)       NaN           NaN    NaN          NaN         NaN          NaN        NaN          NaN         NaN                     NaN                   0.2414                 0.2984
+    minmax                  Linear Regression    0.4356        0.0075 0.5573 1819920.5126      0.4835          NaN        NaN          NaN         NaN                     NaN                      NaN                    NaN
+    minmax Logistic Regression (max_iter=300)       NaN           NaN    NaN          NaN      1.9291       0.7780     0.0060       0.7799      0.9208                   137.0                      NaN                    NaN
+    minmax                    K-Means++ (k=4)       NaN           NaN    NaN          NaN         NaN          NaN        NaN          NaN         NaN                     NaN                   0.1912                 0.3918
+
+=== E04_features (50s)
+                                 feature_set               model  cv_RMSLE  cv_RMSLE_std  cv_R2   cv_MAE_EGP  fit_time_s  cv_F1_macro  cv_F1_std  cv_Accuracy  cv_ROC_AUC  iterations_to_converge
+                            original columns   Linear Regression    0.4620        0.0087 0.5289 1909718.3620      0.4178          NaN        NaN          NaN         NaN                     NaN
+                            original columns             XGBoost    0.3997        0.0072 0.6336 1617841.0000      1.9349          NaN        NaN          NaN         NaN                     NaN
+                            original columns Logistic Regression       NaN           NaN    NaN          NaN      1.2898       0.7734     0.0052       0.7756      0.9179                   121.0
+                       original + engineered   Linear Regression    0.4356        0.0075 0.5573 1819920.5126      0.4567          NaN        NaN          NaN         NaN                     NaN
+                       original + engineered             XGBoost    0.3944        0.0078 0.6405 1602763.5750      2.0702          NaN        NaN          NaN         NaN                     NaN
+                       original + engineered Logistic Regression       NaN           NaN    NaN          NaN      1.5908       0.7799     0.0061       0.7813      0.9214                   139.0
+engineered + SelectKBest (k=25, mutual info)   Linear Regression    0.5063        0.0078 0.4693 2157129.2874     15.7749          NaN        NaN          NaN         NaN                     NaN
+engineered + SelectKBest (k=25, mutual info)             XGBoost    0.4438        0.0077 0.5919 1846722.2250     16.8410          NaN        NaN          NaN         NaN                     NaN
+engineered + SelectKBest (k=25, mutual info) Logistic Regression       NaN           NaN    NaN          NaN      7.5135       0.7104     0.0072       0.7133      0.8785                    73.0
+
+=== E05_pca (13s)
+          setting               model  cv_RMSLE  cv_RMSLE_std  cv_R2   cv_MAE_EGP  fit_time_s  cv_F1_macro  cv_F1_std  cv_Accuracy  cv_ROC_AUC  iterations_to_converge  n_features_after_encoding  components_for_95%
+           no PCA   Linear Regression    0.4356        0.0075 0.5573 1819920.5126      0.4634          NaN        NaN          NaN         NaN                     NaN                        NaN                 NaN
+           no PCA             XGBoost    0.3944        0.0078 0.6405 1602763.5750      2.0631          NaN        NaN          NaN         NaN                     NaN                        NaN                 NaN
+           no PCA Logistic Regression       NaN           NaN    NaN          NaN      1.6882       0.7799     0.0061       0.7813      0.9214                   139.0                        NaN                 NaN
+ PCA 95% variance   Linear Regression    0.5071        0.0104 0.4669 2157848.1159      0.2106          NaN        NaN          NaN         NaN                     NaN                        NaN                 NaN
+ PCA 95% variance             XGBoost    0.4314        0.0068 0.5766 1823946.1500      4.3882          NaN        NaN          NaN         NaN                     NaN                        NaN                 NaN
+ PCA 95% variance Logistic Regression       NaN           NaN    NaN          NaN      0.3158       0.7206     0.0082       0.7227      0.8827                    46.0                        NaN                 NaN
+PCA 10 components   Linear Regression    0.5483        0.0090 0.3448 2457352.4085      0.1595          NaN        NaN          NaN         NaN                     NaN                        NaN                 NaN
+PCA 10 components             XGBoost    0.4716        0.0091 0.5269 1993837.6750      1.5519          NaN        NaN          NaN         NaN                     NaN                        NaN                 NaN
+PCA 10 components Logistic Regression       NaN           NaN    NaN          NaN      0.1886       0.7036     0.0095       0.7037      0.8671                    15.0                        NaN                 NaN
+ input dimensions                   -       NaN           NaN    NaN          NaN         NaN          NaN        NaN          NaN         NaN                     NaN                      203.0                34.0
+
+=== E07_ensemble (840s)
+          task                                   model  cv_RMSLE  cv_RMSLE_std  cv_R2   cv_MAE_EGP  fit_time_s  cv_F1_macro  cv_F1_std  cv_Accuracy  cv_ROC_AUC
+    regression             Decision Tree (max_depth=3)    0.5868        0.0142 0.3807 2468892.2870      0.2282          NaN        NaN          NaN         NaN
+classification             Decision Tree (max_depth=3)       NaN           NaN    NaN          NaN      0.2806       0.6705     0.0083       0.6728      0.8219
+    regression             Decision Tree (max_depth=6)    0.4930        0.0127 0.5175 2098235.6919      0.2661          NaN        NaN          NaN         NaN
+classification             Decision Tree (max_depth=6)       NaN           NaN    NaN          NaN      0.3307       0.7399     0.0066       0.7412      0.8854
+    regression AdaBoost (depth-6 trees, n=100, lr=0.1)    0.4739           NaN 0.5353          NaN         NaN          NaN        NaN          NaN         NaN
+classification AdaBoost (depth-3 trees, n=400, lr=0.5)       NaN           NaN    NaN          NaN         NaN       0.7550        NaN          NaN         NaN
+
+=== E08_initialization (5s)
+     init  inertia_mean  inertia_std  inertia_best  iterations_mean  silhouette_mean  silhouette_std  time_mean_s
+k-means++    44824.4418     175.9753    44740.9665             13.9           0.2765          0.0023       0.0146
+   random    44866.1574     201.5716    44740.9665             14.9           0.2770          0.0026       0.0139
+
+=== E09_clustering (1s)
+                 method  k  silhouette  davies_bouldin  calinski_harabasz  largest_cluster_share  time_s assigns_new_records
+              K-Means++  3      0.2745          1.3637          1962.1929                 0.3592  0.2554       yes (predict)
+   Agglomerative (ward)  3      0.2534          1.3350          1552.3229                 0.4250  0.5852                  no
+Agglomerative (average)  3      0.2419          1.2903          1075.4507                 0.5660  0.5471                  no
+
+=== E10_encoding (8s)
+                        encoding               model  cv_RMSLE  cv_RMSLE_std  cv_R2   cv_MAE_EGP  fit_time_s  cv_F1_macro  cv_F1_std  cv_Accuracy  cv_ROC_AUC  iterations_to_converge
+   one-hot (rare levels grouped)   Linear Regression    0.4356        0.0075 0.5573 1819920.5126      0.5125          NaN        NaN          NaN         NaN                     NaN
+   one-hot (rare levels grouped)             XGBoost    0.3944        0.0078 0.6405 1602763.5750      1.9814          NaN        NaN          NaN         NaN                     NaN
+   one-hot (rare levels grouped) Logistic Regression       NaN           NaN    NaN          NaN      1.5288       0.7799     0.0061       0.7813      0.9214                   139.0
+                   ordinal codes   Linear Regression    0.5356        0.0080 0.4120 2311631.0776      0.1189          NaN        NaN          NaN         NaN                     NaN
+                   ordinal codes             XGBoost    0.3859        0.0066 0.6639 1561538.7000      0.9284          NaN        NaN          NaN         NaN                     NaN
+                   ordinal codes Logistic Regression       NaN           NaN    NaN          NaN      0.1897       0.7056     0.0103       0.7086      0.8722                    42.0
+target encoding (City, Compound)   Linear Regression    0.4514        0.0053 0.5404 1946606.1128      0.1742          NaN        NaN          NaN         NaN                     NaN
+target encoding (City, Compound)             XGBoost    0.3847        0.0078 0.6520 1587878.9500      1.2349          NaN        NaN          NaN         NaN                     NaN
+target encoding (City, Compound) Logistic Regression       NaN           NaN    NaN          NaN      0.4133       0.7770     0.0069       0.7777      0.9179                   105.0
+  max_depth  reg_train_RMSLE  reg_val_RMSLE  clf_train_F1  clf_val_F1
+          2           0.6457         0.6491        0.6028      0.6028
+          4           0.5413         0.5467        0.7032      0.6995
+          6           0.4792         0.4930        0.7492      0.7399
+          8           0.4336         0.4730        0.7841      0.7544
+         10           0.3890         0.4681        0.8171      0.7657
+         12           0.3426         0.4746        0.8524      0.7704
+         15           0.2771         0.4890        0.9023      0.7777
+         20           0.1821         0.5124        0.9584      0.7707
+None (full)           0.0532         0.5372        0.9943      0.7644
+ ccp_alpha  train_F1  val_F1  n_leaves
+    0.0000    0.9943  0.7644    2787.8
+    0.0000    0.9943  0.7644    2772.2
+    0.0001    0.9323  0.7735    1307.2
+    0.0003    0.8118  0.7765     186.6
+    0.0010    0.7521  0.7450      43.8
+    0.0030    0.7217  0.7165      17.4
+    0.0100    0.6692  0.6682       7.0

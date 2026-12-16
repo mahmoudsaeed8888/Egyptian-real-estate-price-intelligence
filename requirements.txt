@@ -1,0 +1,18 @@
+# Python 3.12. Versions are pinned to the ones the saved models were trained with:
+# a different scikit-learn / xgboost version may fail to load models/*.joblib (then rerun: python -m src.train).
+pandas==3.1.2
+numpy==2.5.5
+scikit-learn==1.10.0
+scipy==1.18.1
+xgboost==3.4.1
+shap==0.54.1
+plotly==7.2.0
+matplotlib==3.11.2
+seaborn==0.13.2
+streamlit==1.68.0
+joblib==1.6.0
+# notebooks and docs
+nbformat
+nbconvert
+ipykernel
+markdown

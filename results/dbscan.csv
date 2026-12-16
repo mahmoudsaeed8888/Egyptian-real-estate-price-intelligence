@@ -1,0 +1,7 @@
+model,eps,clusters,noise_share,silhouette,selected
+"DBSCAN (eps=0.8, min_samples=20)",0.8,35,0.23125,0.3776286650657213,False
+"DBSCAN (eps=1.0, min_samples=20)",1.0,9,0.12275,0.17495460458944212,True
+"DBSCAN (eps=1.2, min_samples=20)",1.2,12,0.088,0.1355123365279661,False
+"DBSCAN (eps=1.5, min_samples=20)",1.5,1,0.0055,,False
+"DBSCAN (eps=1.8, min_samples=20)",1.8,1,0.00075,,False
+"DBSCAN (eps=2.2, min_samples=20)",2.2,1,0.0,,False

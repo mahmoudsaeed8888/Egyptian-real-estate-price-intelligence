@@ -1,0 +1,652 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Egyptian Real Estate Price Intelligence System</title>
+<style>
+ @page { size: A4; margin: 16mm 14mm; }
+ body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1d2733; }
+ h1 { color: #17324d; font-size: 22pt; border-bottom: 3px solid #2a6f97; padding-bottom: 6px; }
+ h2 { color: #17324d; border-bottom: 1px solid #c9d6e2; padding-bottom: 3px; margin-top: 22px; page-break-after: avoid; }
+ h3 { color: #2a6f97; page-break-after: avoid; }
+ table { border-collapse: collapse; width: 100%; margin: 8px 0 14px; font-size: 9pt; page-break-inside: avoid; }
+ th { background: #17324d; color: #fff; padding: 5px 6px; text-align: left; }
+ td { border: 1px solid #c9d6e2; padding: 4px 6px; vertical-align: top; }
+ tr:nth-child(even) td { background: #f3f7fa; }
+ p:has(+ p > img) { break-after: avoid; page-break-after: avoid; }
+ img { max-width: 100%; max-height: 225mm; display: block; margin: 8px auto 14px; page-break-inside: avoid; }
+ code { background: #eef2f5; padding: 1px 4px; border-radius: 3px; font-size: 9pt; }
+</style></head><body><h1>Egyptian Real Estate Price Intelligence System</h1>
+<p><strong>Benha National University — Faculty of Computer Science (El Obour Campus)</strong></p>
+<p><strong>Course:</strong> Advanced Machine Learning — Group Project · <strong>Team 10</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Student Name</th>
+<th>Section</th>
+<th>Student Code</th>
+<th>Grade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>4</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>5</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>6</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>7</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>GitHub repository:</strong> <code>&lt;add the public repository link here&gt;</code></p>
+<div style="page-break-after: always;"></div>
+
+<h2>1. Project idea and objective</h2>
+<p>Egyptian property prices are opaque: the same 150 m² apartment can be listed at very different prices depending on the
+area, the compound, the finishing level and the delivery date. Buyers cannot easily tell whether a listing is fairly
+priced, and sellers and brokers often price by intuition.</p>
+<p>We built an <strong>end-to-end machine-learning system</strong> that takes the characteristics of a property listing and:</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Target</th>
+<th>Output for the user</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Regression</strong></td>
+<td>asking price (EGP)</td>
+<td>estimated fair price</td>
+</tr>
+<tr>
+<td><strong>Classification</strong></td>
+<td>price band — Economy (&lt; 2.4 M), Mid-range (2.4–5.5 M), Luxury (≥ 5.5 M)</td>
+<td>band + probability of each band</td>
+</tr>
+<tr>
+<td><strong>Clustering</strong></td>
+<td>— (unsupervised)</td>
+<td>market segment of similar properties + segment profile</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Intended users:</strong> home buyers (is this listing fairly priced?), sellers and brokers (how should I price my unit?),
+and developers / analysts (which market segments exist?).
+<strong>Prediction time:</strong> when a listing is created, before any offer. Only listing attributes are inputs; the price and the
+price band are never used as inputs (no target leakage).</p>
+<h2>2. Data</h2>
+<ul>
+<li><strong>Source:</strong> <em>Egypt Houses Price</em> — Kaggle, <code>mohammedaltet/egypt-houses-price</code>; listings scraped from Egyptian
+  property websites in 2022. <strong>Licence:</strong> "Data files © Original Authors" (public; used for education only).</li>
+<li><strong>Size:</strong> 27,361 rows × 12 columns (numerical and categorical).</li>
+<li><strong>Columns:</strong> Type, Price, Bedrooms, Bathrooms, Area, Furnished, Level, Compound (560 values), Payment_Option,
+  Delivery_Date, Delivery_Term, City (183 values).</li>
+<li><strong>Limitations:</strong> asking prices, not transaction prices; 2022 prices (before the 2023–24 devaluation of the Egyptian
+  pound, so absolute prices are now outdated, relative patterns still hold); Area appears capped at 998 m² by the source
+  website; many optional fields are missing.</li>
+</ul>
+<h2>3. Preprocessing</h2>
+<h3>3.1 Data-quality audit</h3>
+<table>
+<thead>
+<tr>
+<th>Problem found</th>
+<th>Example</th>
+<th>Treatment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every column stored as text</td>
+<td><code>"3.0"</code>, <code>"10+"</code></td>
+<td>parsed to numbers</td>
+</tr>
+<tr>
+<td>Disguised missing values</td>
+<td>"Unknown", "Unknown Payment", "Unknown "</td>
+<td>converted to NaN</td>
+</tr>
+<tr>
+<td>Missing values (MNAR)</td>
+<td>Compound 40 %, Level 38 % (villas have no floor), Delivery_Date 37 %</td>
+<td>imputed in the pipeline; categorical gaps kept as an explicit "Missing" category</td>
+</tr>
+<tr>
+<td>Exact duplicates</td>
+<td>1,591 rows</td>
+<td>removed</td>
+</tr>
+<tr>
+<td>Inconsistent spellings</td>
+<td>"Twin house"/"Twin House", "Standalone Villa"/"Stand Alone Villa"</td>
+<td>unified (337 more duplicates found)</td>
+</tr>
+<tr>
+<td>Scraping junk in City</td>
+<td>"(View phone number)", "About EMPG" (97 rows)</td>
+<td>set to missing</td>
+</tr>
+<tr>
+<td>Impossible values</td>
+<td>prices &lt; 100,000 EGP, areas &lt; 25 m²</td>
+<td>removed / set to missing</td>
+</tr>
+<tr>
+<td><strong>Down-payment posted as price</strong></td>
+<td>300 m² villa in Mountain View Hyde Park "for" 100,000 EGP</td>
+<td>removed (see 3.2)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Dataset size after each step:</strong> 27,361 → 25,770 (duplicates) → 25,766 (empty rows) → 25,763 (no price) → 25,707
+(price &lt; 100 k) → 25,370 (duplicates after unifying spellings) → <strong>20,940</strong> (down-payment prices). Final split:
+<strong>16,744 train / 4,196 test</strong>.</p>
+<h3>3.2 Key finding — invalid price labels</h3>
+<p>The distribution of price per m² has <strong>two peaks</strong>, and the small one is almost exactly <strong>10× below</strong> the main one
+(~2,500 vs ~25,000 EGP/m²). Many sellers typed the <em>down-payment</em> (usually 10 %) instead of the total price; 31 % of
+"Cash or Installment" listings are affected versus 4 % of "Cash" listings. Rule: a listing whose price per m² is below
+0.3× (or above 5×) the median of comparable listings (same region and property group) is an invalid label. The
+medians are computed on the <strong>training split only</strong> and the rule is applied after the split. This single fix raised the
+regression R² (log scale) of the best model from 0.66 to 0.85.</p>
+<h3>3.3 Feature engineering</h3>
+<p><code>Level_Num</code> (Ground = 0, Highest = 11), <code>Years_To_Delivery</code> and <code>Delivery_Status</code> (Ready / Within 1 year / Off-plan),
+<code>Total_Rooms</code>, <code>Area_Per_Room</code>, <code>Bath_Per_Bed</code>, <code>Log_Area</code>, <code>Region</code> (183 cities → 9 regions), <code>Is_Compound</code>,
+<code>Type_Group</code> (Apartment / Chalet / Villa).</p>
+<h3>3.4 Pipeline (no leakage)</h3>
+<p><code>Pipeline</code> + <code>ColumnTransformer</code> (src/pipeline.py), fitted on training data only and saved with each model:
+numeric → median imputation → standardisation; low-cardinality categoricals → "Missing" category → one-hot;
+City/Compound → one-hot with rare levels (&lt; 20 listings) grouped into "infrequent" (handles unseen categories at
+inference). The regression target is <code>log(1 + price)</code>; predictions are converted back to EGP. Price bands are the
+tertiles of the training prices, so the three classes are balanced (33 % each) and no resampling is needed.</p>
+<p><strong>Outliers:</strong> detected with IQR and Z-score, but valid extreme properties (expensive villas) are <strong>kept</strong> — see E02.</p>
+<h2>4. Exploratory data analysis — main insights</h2>
+<p>(12 analytical questions with line, area, histogram, bar, pie, box, scatter and bubble charts in
+<code>notebooks/01_EDA_and_Preprocessing.ipynb</code>.)
+1. <strong>Location dominates:</strong> median price per m² goes from ~7,900 EGP (other governorates) to ~26,500 EGP (North Coast);
+   North Coast and East Cairo hold 64 % of listings.
+2. <strong>Compound premium:</strong> ~22,100 EGP/m² inside compounds vs ~10,000 outside (2.2×); "unknown compound" sits between.
+3. <strong>Size:</strong> Spearman correlation of log-area and log-price ≈ 0.74, with different slopes per property group.
+4. <strong>Off-plan is not cheaper per m²</strong> (~20,700 vs ~17,800 for ready units): new launches are in premium compounds.
+5. <strong>Villas cost ~3.7× apartments</strong> (median price).
+6. <strong>Extreme skew</strong> (130 k – 240 M EGP, skewness ≈ 6) → model log-price, judge errors relatively.
+7. <strong>~17 % of listings advertise the down-payment</strong> — a listing portal could flag them with our rule.</p>
+<h2>5. Models and results</h2>
+<p>All models use the same pipeline, the same 80/20 split (stratified on price deciles) and the same 5-fold CV splits.
+Hyper-parameters were tuned with <code>RandomizedSearchCV</code> / <code>GridSearchCV</code> (20 candidates, 5-fold CV). Models were chosen
+on <strong>CV scores only</strong>; the test set was used once, for the numbers below.</p>
+<h3>5.1 Regression (test set, 4,196 listings)</h3>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>CV RMSLE default</th>
+<th>CV RMSLE tuned</th>
+<th>Test MAE (EGP)</th>
+<th>Test RMSE (EGP)</th>
+<th>Test R²</th>
+<th>R² (log)</th>
+<th>MAPE</th>
+<th>Fit time</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linear Regression</td>
+<td>0.436</td>
+<td>0.436</td>
+<td>1.94 M</td>
+<td>4.99 M</td>
+<td>0.521</td>
+<td>0.787</td>
+<td>35.4 %</td>
+<td>0.2 s</td>
+<td>32 KB</td>
+</tr>
+<tr>
+<td>Decision Tree</td>
+<td>0.537</td>
+<td>0.457</td>
+<td>1.97 M</td>
+<td>4.72 M</td>
+<td>0.571</td>
+<td>0.769</td>
+<td>38.2 %</td>
+<td>0.3 s</td>
+<td>158 KB</td>
+</tr>
+<tr>
+<td>AdaBoost</td>
+<td>0.486</td>
+<td>0.449</td>
+<td>1.99 M</td>
+<td>4.70 M</td>
+<td>0.575</td>
+<td>0.779</td>
+<td>37.5 %</td>
+<td>18.4 s</td>
+<td>4.9 MB</td>
+</tr>
+<tr>
+<td>Random Forest*</td>
+<td>0.397</td>
+<td>0.395</td>
+<td>1.67 M</td>
+<td>4.33 M</td>
+<td>0.640</td>
+<td>0.834</td>
+<td>30.6 %</td>
+<td>16.0 s</td>
+<td>204 MB</td>
+</tr>
+<tr>
+<td><strong>XGBoost*</strong></td>
+<td>0.393</td>
+<td><strong>0.376</strong></td>
+<td><strong>1.56 M</strong></td>
+<td><strong>4.04 M</strong></td>
+<td><strong>0.686</strong></td>
+<td><strong>0.851</strong></td>
+<td><strong>28.4 %</strong></td>
+<td>5.0 s</td>
+<td>2.9 MB</td>
+</tr>
+</tbody>
+</table>
+<p>* advanced extension. RMSLE = root-mean-squared error of log prices (≈ typical relative error). R² in EGP is lower
+than R² on the log scale because a few very expensive villas dominate squared errors in EGP.</p>
+<p><strong>Linear Regression</strong> minimises the sum of squared residuals of log-price. Its residuals fan out at the extremes: it
+cannot model interactions (an extra 100 m² is worth much more on the North Coast than in a small city). Its median
+absolute error is 20 % for chalets, 21 % for apartments and 25 % for villas; it is worst in small governorates (33 %),
+where there are few listings.</p>
+<p><img alt="Linear regression diagnostics" src="../results/figures/linreg_diagnostics.png" />
+<img alt="Predicted vs actual" src="../results/figures/reg_pred_vs_actual.png" /></p>
+<h3>5.2 Classification (test set)</h3>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>CV F1 default</th>
+<th>CV F1 tuned</th>
+<th>Accuracy</th>
+<th>Precision</th>
+<th>Recall</th>
+<th>F1</th>
+<th>Specificity</th>
+<th>ROC-AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Logistic Regression</td>
+<td>0.780</td>
+<td>0.781</td>
+<td>0.795</td>
+<td>0.793</td>
+<td>0.794</td>
+<td>0.793</td>
+<td>0.898</td>
+<td>0.931</td>
+</tr>
+<tr>
+<td>Decision Tree</td>
+<td>0.764</td>
+<td>0.766</td>
+<td>0.771</td>
+<td>0.768</td>
+<td>0.770</td>
+<td>0.768</td>
+<td>0.885</td>
+<td>0.899</td>
+</tr>
+<tr>
+<td>AdaBoost</td>
+<td>0.730</td>
+<td>0.763</td>
+<td>0.769</td>
+<td>0.766</td>
+<td>0.768</td>
+<td>0.767</td>
+<td>0.885</td>
+<td>0.895</td>
+</tr>
+<tr>
+<td>Random Forest*</td>
+<td>0.811</td>
+<td>0.814</td>
+<td>0.827</td>
+<td>0.826</td>
+<td>0.826</td>
+<td>0.826</td>
+<td>0.914</td>
+<td>0.949</td>
+</tr>
+<tr>
+<td><strong>XGBoost*</strong></td>
+<td>0.813</td>
+<td><strong>0.825</strong></td>
+<td><strong>0.839</strong></td>
+<td><strong>0.839</strong></td>
+<td><strong>0.839</strong></td>
+<td><strong>0.839</strong></td>
+<td><strong>0.920</strong></td>
+<td><strong>0.955</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Metrics are <strong>macro-averaged</strong> over the three bands; ROC-AUC is one-vs-rest macro. Logistic Regression (C = 10,
+balanced class weights) converged in 258 iterations. Most errors are between neighbouring bands (Economy ↔ Mid-range,
+Mid-range ↔ Luxury), never Economy ↔ Luxury in large numbers.</p>
+<p><strong>Decision threshold:</strong> by default the most probable band wins. Treating Luxury as the positive class, XGBoost at a
+0.5 threshold gives precision 0.87 / recall 0.88 / specificity 0.93; raising the threshold trades recall for precision.
+The app lets the user move the threshold (bonus).</p>
+<p><img alt="Logistic regression diagnostics" src="../results/figures/logreg_diagnostics.png" /></p>
+<h3>5.3 Decision trees, depth and pruning</h3>
+<p>The best regression tree uses <code>min_samples_leaf = 20</code> (unlimited depth); the best classification tree <code>max_depth = 10</code>.
+Depth study (5-fold CV): the regression tree's validation RMSLE is best at depth 10 (0.468) and worsens to 0.537 for
+an unlimited tree whose training RMSLE is 0.05 — overfitting. Cost-complexity pruning with <code>ccp_alpha = 3e-4</code> cuts the
+classification tree from ~2,800 to ~190 leaves and <em>improves</em> validation F1 (0.764 → 0.776); stronger pruning underfits.
+The first splits of a depth-3 tree use area, bathrooms, property type and location (thresholds are on the standardised
+scale).</p>
+<p><img alt="Decision tree" src="../results/figures/decision_tree.png" />
+<img alt="Depth and pruning" src="../results/figures/tree_depth_pruning.png" /></p>
+<h3>5.4 Advanced extension: Random Forest and XGBoost</h3>
+<p><em>Random Forest</em> averages many deep trees trained on bootstrap samples with random feature subsets (bagging → lower
+variance). <em>XGBoost</em> adds trees sequentially, each fitted to the gradient of the loss of the current ensemble, with
+shrinkage, row/column subsampling, L1/L2 regularisation and native missing-value handling. Both were compared under
+identical conditions (same pipeline, splits and tuning budget). <strong>XGBoost is best on both tasks</strong> and was selected
+automatically; it is also 70× smaller than the Random Forest.</p>
+<p><img alt="Model comparison" src="../results/figures/model_comparison.png" />
+<img alt="SHAP" src="../results/figures/shap_global.png" /></p>
+<h3>5.5 Clustering</h3>
+<p>Inputs: log-area, bedrooms, bathrooms, floor, years to delivery (imputed, IQR-capped, standardised) + one-hot property
+group and region. Price is <strong>not</strong> an input.
+* <strong>K-Means++:</strong> k scanned from 2 to 10 with the elbow and silhouette methods; k = 3 has the best silhouette among
+  k ≥ 3 (0.275; k = 2 only separates villas from the rest).
+* <strong>Hierarchical (4,000-listing sample):</strong> ward (silhouette 0.253) &gt; average (0.242) &gt; complete (0.208) &gt; single
+  (0.043; one cluster with 99.95 % of points — chaining).
+* <strong>DBSCAN*</strong> (extension): eps scanned; eps = 1.0 gives 9 dense clusters with 12 % noise points (silhouette 0.175).</p>
+<table>
+<thead>
+<tr>
+<th>Segment</th>
+<th>Listings</th>
+<th>Median area</th>
+<th>Beds</th>
+<th>Top type</th>
+<th>Top region</th>
+<th>In compound</th>
+<th>Median price</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mid-size apartments, East Cairo</td>
+<td>5,291</td>
+<td>165 m²</td>
+<td>3</td>
+<td>Apartment</td>
+<td>East Cairo</td>
+<td>48 %</td>
+<td>2.40 M</td>
+</tr>
+<tr>
+<td>Compact chalets, North Coast</td>
+<td>5,506</td>
+<td>124 m²</td>
+<td>3</td>
+<td>Chalet</td>
+<td>North Coast</td>
+<td>63 %</td>
+<td>2.40 M</td>
+</tr>
+<tr>
+<td>Large villas, East Cairo</td>
+<td>5,947</td>
+<td>357 m²</td>
+<td>4</td>
+<td>Stand Alone Villa</td>
+<td>East Cairo</td>
+<td>70 %</td>
+<td>8.00 M</td>
+</tr>
+</tbody>
+</table>
+<p>Apartments and chalets have the same median price but are different markets (city living vs holiday homes); villas
+cost 3.3× more. Only K-Means can assign new listings, so the app uses K-Means++ for new records.</p>
+<p><img alt="k selection" src="../results/figures/kmeans_k_selection.png" />
+<img alt="Clusters" src="../results/figures/clusters_pca.png" />
+<img alt="Dendrogram" src="../results/figures/dendrogram.png" /></p>
+<h2>6. Experiments (E01–E10)</h2>
+<p>Training split only, same 5-fold CV splits, one factor changed at a time. Reference models: Linear Regression, XGBoost,
+Logistic Regression. Full tables: <code>results/experiments/</code>, discussion: <code>notebooks/03_Experiments.ipynb</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Exp.</th>
+<th>Comparison</th>
+<th>Result (CV)</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E01</td>
+<td>median+"Missing" vs mean+most-frequent vs KNN vs XGBoost native NaN</td>
+<td>all within 0.01 RMSLE; KNN helps Linear slightly (0.436 → 0.425) but is ~40× slower; native NaN best for XGBoost (0.392)</td>
+<td>median + "Missing"</td>
+</tr>
+<tr>
+<td>E02</td>
+<td>keep vs cap (IQR / Z) vs remove outliers from training folds</td>
+<td>capping: no change; removing IQR outliers deletes 11.6 % of rows and drops R² from 0.64 to 0.38</td>
+<td>keep valid extremes</td>
+</tr>
+<tr>
+<td>E03</td>
+<td>no scaling vs standard vs min-max</td>
+<td>Logistic without scaling does not converge in 300 iterations, F1 0.725 vs 0.780; Linear unaffected; min-max worst for K-Means</td>
+<td>standardise</td>
+</tr>
+<tr>
+<td>E04</td>
+<td>original vs + engineered vs SelectKBest(25)</td>
+<td>engineered: Linear 0.462 → 0.436, XGBoost 0.400 → 0.394, Logistic F1 0.773 → 0.780; selection hurts (F1 0.710)</td>
+<td>engineered, no selection</td>
+</tr>
+<tr>
+<td>E05</td>
+<td>no PCA vs PCA 95 % (34 comps) vs 10 comps</td>
+<td>PCA hurts all models (XGBoost 0.394 → 0.431, Logistic F1 0.780 → 0.721)</td>
+<td>no PCA (visualisation only)</td>
+</tr>
+<tr>
+<td>E06</td>
+<td>default vs tuned</td>
+<td>see 5.1 / 5.2 — largest gains for Decision Tree (0.537 → 0.457) and AdaBoost (0.486 → 0.449; F1 0.730 → 0.763)</td>
+<td>tuned</td>
+</tr>
+<tr>
+<td>E07</td>
+<td>single tree vs AdaBoost (same depth, same folds)</td>
+<td>regression RMSLE 0.493 → 0.474 (depth-6 trees); classification F1 0.671 → 0.755 (depth-3 trees); regressor overfits with 400 trees at lr = 1.0</td>
+<td>boosting (and XGBoost overall)</td>
+</tr>
+<tr>
+<td>E08</td>
+<td>K-Means random vs K-Means++ (10 seeds, n_init = 1)</td>
+<td>same best inertia; K-Means++ slightly lower mean inertia (44,824 vs 44,866) and fewer iterations (13.9 vs 14.9) — small gain because the 3 groups are well separated</td>
+<td>K-Means++</td>
+</tr>
+<tr>
+<td>E09</td>
+<td>K-Means++ vs agglomerative (same 4,000 listings, k = 3)</td>
+<td>K-Means++ silhouette 0.275 / CH 1,962 vs ward 0.253 / 1,552; ward slightly better Davies–Bouldin (1.34 vs 1.36)</td>
+<td>K-Means++ deployed (can assign new listings)</td>
+</tr>
+<tr>
+<td>E10</td>
+<td>one-hot vs ordinal vs target encoding (City, Compound)</td>
+<td>ordinal ruins linear models (0.436 → 0.536) but suits XGBoost (0.386); target encoding best for XGBoost (0.385 vs 0.394)</td>
+<td>one-hot (best for linear, clear for SHAP); target encoding for XGBoost = future work</td>
+</tr>
+</tbody>
+</table>
+<h2>7. Application</h2>
+<p>Streamlit web app (<code>streamlit run app/app.py</code>) with 8 pages: Overview, Data Explorer, Predict a Property (manual entry,
+model selection, price + band probabilities + segment + SHAP explanation), Batch Prediction (CSV upload → validation →
+predictions → download), Model Comparison, Clustering, Decision Threshold, Explainability.</p>
+<p>The app loads the saved pipelines (no retraining) and validates every input: reordered / re-cased columns, missing
+columns, extra columns, blanks and "Unknown", non-numeric or impossible numbers, unseen categories, and files without
+the expected columns all produce clear messages instead of crashes.</p>
+<h3>7.1 Application screenshots</h3>
+<p><strong>Overview</strong> — project goal, dataset size, cleaning audit and price-band definition.</p>
+<p><img alt="Overview page" src="screenshots/01_overview.png" /></p>
+<p><strong>Data Explorer</strong> — filters by region, property type and maximum price, with summary statistics and interactive charts.</p>
+<p><img alt="Data Explorer page" src="screenshots/02_data_explorer.png" /></p>
+<p><strong>Predict a Property</strong> — manual entry of a new listing (default values: a 150 m² apartment in New Cairo, other fields
+unknown) with model selection; output: price, price band with class probabilities, market segment with its profile,
+and the SHAP explanation of this prediction.</p>
+<p><img alt="Predict a Property page" src="screenshots/03_predict_property.png" /></p>
+<p><strong>Batch Prediction</strong> — <code>data/samples/sample_input.csv</code> (25 listings) uploaded; predictions shown and exportable as CSV.</p>
+<p><img alt="Batch prediction with a clean file" src="screenshots/04_batch_prediction.png" /></p>
+<p><strong>Live-testing input</strong> — <code>data/samples/sample_messy_input.csv</code>: an extra column, text in numeric fields, a negative
+value, an unknown property type ("Castle"), an unseen city, compound and payment option, and an empty row. Every problem
+is reported as a warning and the remaining rows are still predicted.</p>
+<p><img alt="Batch prediction with a messy file" src="screenshots/05_batch_messy_input.png" /></p>
+<p><strong>Unsupported file</strong> — <code>data/samples/sample_wrong_columns.csv</code> has none of the expected columns: a clear error message,
+no crash.</p>
+<p><img alt="Batch prediction with wrong columns" src="screenshots/06_batch_wrong_columns.png" /></p>
+<p><strong>Model Comparison</strong> — CV and test metrics of every model, predicted-vs-actual plots, confusion matrices and the
+experiment results.</p>
+<p><img alt="Model Comparison page" src="screenshots/07_model_comparison.png" /></p>
+<p><strong>Clustering</strong> — elbow and silhouette curves, segment profiles, PCA view (K-Means, hierarchical or DBSCAN colouring),
+linkage comparison and dendrogram.</p>
+<p><img alt="Clustering page" src="screenshots/08_clustering.png" /></p>
+<p><strong>Decision Threshold (bonus)</strong> — threshold slider for one band (one-vs-rest) on the labelled test set.</p>
+<p><img alt="Decision Threshold page" src="screenshots/09_decision_threshold.png" /></p>
+<p><strong>Explainability (bonus)</strong> — global SHAP importance and the dependence of the prediction on area.</p>
+<p><img alt="Explainability page" src="screenshots/10_explainability.png" /></p>
+<h2>8. Bonus challenges</h2>
+<table>
+<thead>
+<tr>
+<th>Challenge</th>
+<th>Implementation</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Explainable AI</strong></td>
+<td>SHAP TreeExplainer on the tree models: global importance + dependence plot, and a per-prediction explanation on the Predict page</td>
+<td>app pages "Explainability" and "Predict"; notebook 02 §7</td>
+</tr>
+<tr>
+<td><strong>Automatic model selection</strong></td>
+<td><code>src/train.py</code> ranks all tuned candidates by 5-fold CV score (RMSLE / macro-F1), saves the winner as <code>best_*.joblib</code>, records it in <code>metadata.json</code>; the app pre-selects it</td>
+<td><code>models/metadata.json</code></td>
+</tr>
+<tr>
+<td><strong>Dynamic decision threshold</strong></td>
+<td>one-vs-rest threshold slider on the labelled test set with precision, recall, specificity, F1, confusion matrix and the precision–recall curve</td>
+<td>app page "Decision Threshold"</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Limitations:</strong> SHAP values are in log-price units; the threshold tool works one band at a time (one-vs-rest).</p>
+<h2>9. Technologies</h2>
+<p>Python 3.12 · pandas · NumPy · scikit-learn (Pipeline, ColumnTransformer, models, CV/search) · XGBoost · SHAP ·
+SciPy (dendrogram) · Plotly, Matplotlib, Seaborn · Streamlit · joblib · Jupyter.</p>
+<h2>10. Limitations and future work</h2>
+<ul>
+<li>Asking prices from 2022; prices must be re-scaled or the model retrained on current listings.</li>
+<li>The down-payment rule may remove a few genuinely cheap listings and miss down-payments close to the real price.</li>
+<li>Large residual error (~28 % MAPE) remains: the data has no exact location, age, view or amenities.</li>
+<li>Hierarchical clustering runs on a 4,000-listing sample because of its O(n²) memory.</li>
+</ul>
+<h2>11. Team roles</h2>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Main responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Problem definition, data collection, documentation</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Data audit and cleaning (<code>src/cleaning.py</code>)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>EDA and visualisation (notebook 01)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Preprocessing pipeline and experiments E01–E05</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Supervised models, tuning, E06–E07, extension models</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Clustering (K-Means++, hierarchical, DBSCAN), E08–E09</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Streamlit application, SHAP, threshold tool, testing</td>
+</tr>
+</tbody>
+</table>
+<p><em>(Replace the numbers with names. Every member must be able to explain the whole project.)</em></p>
+<h2>12. Source code</h2>
+<p>See <code>README.md</code> for setup, training and launch instructions. Repository structure: <code>src/</code> (code), <code>app/</code> (application),
+<code>notebooks/</code> (analysis), <code>models/</code> (trained pipelines), <code>results/</code> (all metrics), <code>data/samples/</code> (test CSVs),
+<code>tests/</code> (automated tests).</p></body></html>
