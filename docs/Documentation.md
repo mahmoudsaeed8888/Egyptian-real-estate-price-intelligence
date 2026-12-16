@@ -14,7 +14,7 @@
 | 6 |  |  |  |  |
 | 7 |  |  |  |  |
 
-**GitHub repository:** `<add the public repository link here>`
+**GitHub repository:** <https://github.com/mahmoudsaeed8888/Egyptian-real-estate-price-intelligence>
 
 <div style="page-break-after: always;"></div>
 

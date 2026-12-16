@@ -46,6 +46,8 @@ An end-to-end machine-learning system for the Egyptian housing market. From a pr
 Python **3.12** is recommended (some libraries have no wheels for 3.13+/3.14 yet).
 
 ```powershell
+git clone https://github.com/mahmoudsaeed8888/Egyptian-real-estate-price-intelligence.git
+cd Egyptian-real-estate-price-intelligence
 python -m venv .venv
 .\.venv\Scripts\activate
 pip install -r requirements.txt
